@@ -1,0 +1,47 @@
+FONTS THAT WORK WITH MANIM
+==================================================
+
+Total working fonts: 35
+Total failed fonts: 0
+
+WORKING FONTS:
+------------------------------
+✓ Helvetica                      - Default macOS font
+✓ Helvetica Neue                 - Modern Helvetica variant
+✓ Arial                          - Common sans-serif
+✓ Times                          - Classic serif
+✓ Times New Roman                - Windows-compatible serif
+✓ Courier                        - Classic monospace
+✓ Courier New                    - Modern monospace
+✓ Monaco                         - macOS terminal font
+✓ Menlo                          - macOS code font
+✓ SF Pro Display                 - Apple's display font
+✓ SF Pro Text                    - Apple's text font
+✓ SF Mono                        - Apple's monospace font
+✓ Avenir                         - Clean sans-serif
+✓ Avenir Next                    - Updated Avenir
+✓ Futura                         - Geometric sans-serif
+✓ Optima                         - Humanist sans-serif
+✓ Palatino                       - Old-style serif
+✓ Baskerville                    - Transitional serif
+✓ Georgia                        - Web-safe serif
+✓ Verdana                        - Web-safe sans-serif
+✓ Chalkboard                     - Casual handwriting
+✓ Chalkduster                    - Chalk-style font
+✓ Marker Felt                    - Marker pen style
+✓ Brush Script MT                - Script font
+✓ Zapfino                        - Elegant script
+✓ Comic Sans MS                  - Casual font
+✓ JetBrains Mono                 - Modern code font
+✓ Source Code Pro                - Adobe code font
+✓ Fira Code                      - Code font with ligatures
+✓ Amsterdam                      - Custom decorative font
+✓ Proxima Nova                   - Popular web font
+✓ Heliotrope 3                   - Custom font family
+✓ Computer Modern                - LaTeX default
+✓ STIX                           - Scientific font
+✓ Latin Modern Roman             - Modern LaTeX font
+
+
+FAILED FONTS:
+------------------------------
