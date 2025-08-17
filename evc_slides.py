@@ -80,6 +80,7 @@ class Current(Slide):
         # conclude_attack(self, eg1_graph, eg1_marker_dict)
         # perform_second_attack(self, eg1_graph, eg1_marker_dict, eg1_create_marker)
     
+        # Show the EVC inequality slide        
         evc_inequality(self)
 
         self.wait(2)
