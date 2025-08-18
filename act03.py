@@ -9,8 +9,260 @@ DEFEND_COLOR = "#60A472"     # Green for the defended edge
 CAPTION_COLOR = BLACK
 DEFAULT_FONT_SIZE = 36
 
+def evc_lower_bound_tight(slide_obj):
+       
+    # --- Bring back the main inequality ---
+    equation_final = MathTex(
+        r"\alpha(G)", r"\leqslant", r"\text{evc}(G)", r"\leqslant", r"2\alpha(G)",
+        font_size=72,
+        color=BLACK
+    )
+    equation_final.move_to(ORIGIN)
+    
+    slide_obj.play(FadeIn(equation_final), run_time=1.5)
+    slide_obj.next_slide()
+
+    # --- First show right inequality as equality with "Example?" ---
+    equation_right_eq = MathTex(
+        r"\alpha(G)", r"=", r"\text{evc}(G)", r"\leqslant", r"2\alpha(G)",
+        font_size=72,
+        color=BLACK
+    )
+    equation_right_eq.move_to(ORIGIN)
+    
+    # Transform the right inequality to equality
+    slide_obj.play(
+        Transform(equation_final[1], equation_right_eq[1]),  # Change ≤ to =
+        run_time=1
+    )
+    slide_obj.wait(0.5)
+    slide_obj.next_slide()
+    # Add underbrace under evc(G) = 2α(G)
+    right_part = VGroup(equation_final[0], equation_final[1], equation_final[2])
+    underbrace_right = Brace(right_part, direction=DOWN, color=BLACK)
+    
+    # Add "Example?" text below the underbrace
+    example_text = Text("Spartan", font_size=100, font="Heliotrope 3", color=BLACK).scale(0.32)
+    example_text.next_to(underbrace_right, DOWN, buff=0.1)
+    
+    slide_obj.play(
+        FadeIn(underbrace_right),
+        FadeIn(example_text),
+        run_time=1.5
+    )
+
+    slide_obj.next_slide()
+
+    # --- Create a cycle with 22 vertices and guards on alternating vertices ---
+    NUM_VERTICES = 22
+    
+    # Create vertices for the cycle
+    vertices = list(range(NUM_VERTICES))
+    edges = [(i, (i + 1) % NUM_VERTICES) for i in range(NUM_VERTICES)]
+    
+    # Create a rectangular layout for the cycle
+    # We'll arrange the 22 vertices in a rectangular pattern
+    layout_dict = {}
+    
+    # Create a rectangular cycle with proper distribution
+    # Top: 8 vertices, Right: 3 vertices, Bottom: 8 vertices, Left: 3 vertices
+    # Total = 8 + 3 + 8 + 3 = 22 vertices
+    
+    width = 12  # Width of the rectangle
+    height = 5  # Height of the rectangle
+    
+    positions = []
+    
+    # Top edge (8 vertices)
+    for i in range(8):
+        x = -width/2 + i * (width/7)
+        positions.append([x, height/2, 0])
+    
+    # Right edge (3 vertices, excluding corners)
+    for i in range(1, 4):
+        y = height/2 - i * (height/4)
+        positions.append([width/2, y, 0])
+    
+    # Bottom edge (8 vertices, going right to left)
+    for i in range(8):
+        x = width/2 - i * (width/7)
+        positions.append([x, -height/2, 0])
+    
+    # Left edge (3 vertices, excluding corners)
+    for i in range(1, 4, 1):
+        y = -height/2 + i * (height/4)
+        positions.append([-width/2, y, 0])
+    
+    # Assign positions to vertices
+    for i in range(NUM_VERTICES):
+        layout_dict[i] = positions[i]
+    
+    # Create the cycle graph
+    cycle_graph = Graph(
+        vertices,
+        edges,
+        layout=layout_dict,
+        vertex_config={"color": NODE_COLOR, "radius": 0.15},
+        edge_config={"color": BLACK, "stroke_width": 3},
+    ).scale(0.9)
+    
+    # Display the cycle
+    slide_obj.play(Create(cycle_graph))
+    slide_obj.next_slide()
+    
+    # Add guards on alternating vertices (every other vertex)
+    guards = Group()
+    guard_locations = {}
+    
+    for i in range(0, NUM_VERTICES, 2):  # Place guards on even-indexed vertices
+        guard = ImageMobject("security.png").scale(0.2)
+        guard.move_to(cycle_graph.vertices[i].get_center())
+        guards.add(guard)
+        guard_locations[i] = guard
+    
+    # Add title
+    title = Text(f"Cycles are examples of Spartan Graphs",
+                 font="Heliotrope 3", font_size=100, color=BLACK).scale(0.25).to_edge(UP)
+    
+    slide_obj.play(
+        Write(title),
+        FadeIn(guards, lag_ratio=0.1)
+    )
+    slide_obj.next_slide()
+    
+    # --- ATTACK AND DEFENSE SEQUENCE ---
+    # Attack an edge between vertices 1 and 2 (where vertex 1 is unguarded)
+    attack_edge_idx = (1, 2)
+    attacked_edge = cycle_graph.edges[attack_edge_idx]
+    
+    # Update title
+    slide_obj.play(FadeOut(title))
+    
+    # Highlight the attacked edge
+    slide_obj.play(
+        attacked_edge.animate.set_color(ATTACK_COLOR).set_stroke(width=6),
+        run_time=1
+    )
+    slide_obj.next_slide()
+    
+    # Guard at vertex 2 moves to vertex 1 to defend
+    
+    moving_guard = guard_locations[2]
+    target_position = cycle_graph.vertices[1].get_center()
+    
+    slide_obj.play(
+        moving_guard.animate.move_to(target_position),
+        attacked_edge.animate.set_color(DEFEND_COLOR),
+        run_time=1.5
+    )
+    
+    # Update guard locations
+    guard_locations[1] = moving_guard
+    del guard_locations[2]
+    
+    slide_obj.next_slide()
+    
+    # Now all other guards move in the same direction (counterclockwise) to restore vertex cover
+    
+    # Create list of guard movements (all move counterclockwise by 1 vertex position)
+    # The cycle vertices are numbered: 0-7 (top), 8-10 (right), 11-18 (bottom), 19-21 (left)
+    movements = []
+    new_guard_locations = {}
+    
+    for current_pos in list(guard_locations.keys()):
+        if current_pos != 1:  # Skip the guard that just moved to defend
+            guard = guard_locations[current_pos]
+            
+            # Special handling for guards on the left edge (vertices 19, 20, 21)
+            # and transition from vertex 0 to 21
+            if current_pos == 0:
+                # Top-left corner: should move to vertex 21 (last vertex on left edge)
+                new_pos = 21
+            elif current_pos == 20:
+                # Middle of left edge: should move down to vertex 19
+                new_pos = 19
+            else:
+                # Normal counterclockwise movement
+                new_pos = (current_pos - 1) % NUM_VERTICES
+            
+            new_position = cycle_graph.vertices[new_pos].get_center()
+            movements.append(guard.animate.move_to(new_position))
+            new_guard_locations[new_pos] = guard
+        else:
+            # Keep the guard that defended in place at vertex 1
+            new_guard_locations[1] = guard_locations[1]
+    
+    # Animate all guards moving simultaneously
+    slide_obj.play(
+        *movements,
+        attacked_edge.animate.set_color(BLACK).set_stroke(width=3),  # Reset edge color
+        run_time=2
+    )
+    
+    # Update guard locations
+    guard_locations = new_guard_locations
+    
+    slide_obj.next_slide()
+    
+    # Highlight all edges briefly to show they're all covered
+    edge_highlights = []
+    for edge in cycle_graph.edges.values():
+        edge_highlights.append(Flash(edge, color=DEFEND_COLOR, line_length=0.1, num_lines=8))
+    
+    slide_obj.play(*edge_highlights, run_time=2)
+    
+    slide_obj.next_slide()
+    
+    # Fade out all guards
+    slide_obj.play(FadeOut(guards), run_time=1)
+    
+    # Color alternating edges blue and remaining edges pink
+    edge_animations = []
+    
+    # Iterate through all edges in the cycle graph
+    for edge_tuple, edge in cycle_graph.edges.items():
+        # Determine which vertex is the "starting" vertex for coloring purposes
+        v1, v2 = edge_tuple
+        
+        # For most edges, use the smaller vertex index
+        # For the wrap-around edge (0, 21) or (21, 0), use 21 as the starting vertex
+        if (v1 == 0 and v2 == NUM_VERTICES - 1) or (v1 == NUM_VERTICES - 1 and v2 == 0):
+            start_vertex = NUM_VERTICES - 1  # Edge from vertex 21 to 0
+        else:
+            start_vertex = min(v1, v2)
+        
+        # Color based on whether the starting vertex is even or odd
+        if start_vertex % 2 == 0:  # Even starting vertex - color blue
+            edge_animations.append(edge.animate.set_color(NODE_COLOR).set_stroke(width=5))
+        else:  # Odd starting vertex - color pink
+            edge_animations.append(edge.animate.set_color(PINK).set_stroke(width=5))
+    
+    slide_obj.play(*edge_animations, run_time=2)
+    
+    # Change all vertex colors to black
+    vertex_animations = []
+    for i in range(NUM_VERTICES):
+        vertex = cycle_graph.vertices[i]
+        vertex_animations.append(vertex.animate.set_color(BLACK))
+    
+    slide_obj.play(*vertex_animations, run_time=1)
+    
+    # Add vertex labels for debugging
+    vertex_labels = VGroup()
+    for i in range(NUM_VERTICES):
+        vertex = cycle_graph.vertices[i]
+        label = Text(str(i), font_size=20, color=RED)
+        # Position label slightly outside the vertex
+        label.next_to(vertex, UP*0.3)
+        vertex_labels.add(label)
+    
+    # slide_obj.play(FadeIn(vertex_labels), run_time=1)
+    slide_obj.next_slide()
 
 def evc_upper_bound_tight(slide_obj):
+    
+    
+    # Continue with the rest of the original function
        
     # --- Bring back the main inequality ---
     equation_final = MathTex(

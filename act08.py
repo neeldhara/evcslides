@@ -69,7 +69,7 @@ def get_square_neighbors(pos):
     x, y = pos
     return [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
 
-def get_square_move_direction(attack_pos, guard_pos, all_guards):
+def get_square_move_direction(attack_pos, guard_pos, all_guards, i=0):
     return np.array([attack_pos[0] - guard_pos[0], attack_pos[1] - guard_pos[1], 0])
 
 ## OCTAGONAL GRID (Theorem 5)
@@ -117,54 +117,32 @@ def get_hexagonal_grid():
     return res
 
 def get_hexagonal_guard_coords():
-    coords = set()
-    # Based on the paper's Theorem 6 and Figure 5:
-    # We define vertex set S on the infinite hexagonal grid T3 as follows:
-    # (0,0) ∈ S; moreover, if (x,y) ∈ S then also:
-    # (x+2, y+2), (x+3, y-1), (x+1, y-3), (x-2, y-2), (x-3, y+1), (x-1, y+3) belong to S.
-    # Finally, if x+y is even, also (x-1, y) ∈ S.
-    
-    # Generate the dominating set using BFS from (0,0)
-    queue = [(0, 0)]
-    visited = set([(0, 0)])
-    coords.add((0, 0))
-    
-    # Base transformations from the paper
-    transformations = [
-        (2, 2),   # (x+2, y+2)
-        (3, -1),  # (x+3, y-1)
-        (1, -3),  # (x+1, y-3)
-        (-2, -2), # (x-2, y-2)
-        (-3, 1),  # (x-3, y+1)
-        (-1, 3),  # (x-1, y+3)
-    ]
-    
-    head = 0
-    while head < len(queue):
-        x, y = queue[head]
-        head += 1
-        
-        # Don't expand too far
-        if abs(x) > 20 or abs(y) > 20:
-            continue
-            
-        # Apply all transformations
-        for dx, dy in transformations:
-            nx, ny = x + dx, y + dy
-            if (nx, ny) not in visited and abs(nx) <= 20 and abs(ny) <= 20:
-                visited.add((nx, ny))
-                coords.add((nx, ny))
-                queue.append((nx, ny))
-        
-        # Special rule: if x+y is even, also (x-1, y) ∈ S
-        if (x + y) % 2 == 0:
-            nx, ny = x - 1, y
-            if (nx, ny) not in visited and abs(nx) <= 20 and abs(ny) <= 20:
-                visited.add((nx, ny))
-                coords.add((nx, ny))
-                queue.append((nx, ny))
-    
-    return coords
+    """
+    Initial guard positions (green dots) exactly as specified by the user for the hex grid demo.
+    Coordinates are integer (x, y) with x in [-6..6], y in [-3..3].
+    """
+    return {
+        # y = 3
+        (-2, 3), (-1, 3), (6, 3),
+
+        # y = 2
+        (-6, 2), (2, 2), (1, 2),
+
+        # y = 1
+        (-4, 1), (-3, 1), (4, 1), (5, 1),
+
+        # y = 0
+        (-1, 0), (0, 0),
+
+        # y = -1
+        (-6, -1), (-5, -1), (2, -1), (1, -1),
+
+        # y = -2
+        (-3, -2), (-2, -2), (5, -2), (6, -2),
+
+        # y = -3
+        (0, -3), (1, -3),
+    }
 
 def get_hexagonal_neighbors(pos):
     x, y = pos
@@ -175,28 +153,68 @@ def get_hexagonal_neighbors(pos):
         neighbors.append((x - 1, y))
     return neighbors
 
-def get_hexagonal_move_direction(attack_pos, guard_pos, all_guards):
+def get_hexagonal_move_direction(attack_pos, guard_pos, all_guards, i=0):
     # For hexagonal grid, use a simple translation that maintains the dominating set
     # Move all guards in the same direction as needed to defend the attack
     ax, ay = attack_pos
     gx, gy = guard_pos
     
-    # Calculate the direction to move
+    # The direction of movement is from the defending guard to the attacked vertex
     dx = ax - gx
     dy = ay - gy
     
-    # Normalize to unit movement
-    if dx != 0:
-        dx = 1 if dx > 0 else -1
-    if dy != 0:
-        dy = 1 if dy > 0 else -1
+    # This (dx, dy) is a valid move vector on the hexagonal grid because
+    # the attacked vertex is a neighbor of the guard.
     
-    # Apply the same movement to all guards
-    moves = {}
-    for x, y in all_guards:
-        moves[(x, y)] = (dx, dy)
-    
-    return moves
+    # Apply the same movement to all guards to translate the entire dominating set
+    if i == 0:
+        # Exact per-guard movement map for a single attack at (-2, 1),
+        # carefully aligned to match the arrows in the provided image.
+        # Looking at the image from left to right, top to bottom:
+        moves = {
+            # Row y = 3 (not visible in our grid range)
+            (-2, 3): (0, 0),   # No movement shown
+            (-1, 3): (0, 0),   # No movement shown
+            (6, 3): (0, 0),    # No movement shown
+            
+            # Row y = 2
+            (-6, 2): (1, 0),   # Arrow pointing right
+            (1, 2): (0, 1),    # Arrow pointing up
+            (2, 2): (1, 0),    # Arrow pointing right
+            
+            # Row y = 1 (row with the red attack dot at (-2, 1))
+            (-4, 1): (0, 1),   # Arrow pointing up
+            (-3, 1): (1, 0),   # Arrow pointing right (to defend the attack)
+            (4, 1): (0, 1),    # Arrow pointing up
+            (5, 1): (1, 0),    # Arrow pointing right
+            
+            # Row y = 0
+            (-1, 0): (0, 1),   # Arrow pointing up
+            (0, 0): (1, 0),    # Arrow pointing right
+            
+            # Row y = -1
+            (-6, -1): (0, 1),  # Arrow pointing up
+            (-5, -1): (1, 0),  # Arrow pointing right
+            (1, -1): (0, 1),   # Arrow pointing up
+            (2, -1): (1, 0),   # Arrow pointing right
+            
+            # Row y = -2
+            (-3, -2): (0, 1),  # Arrow pointing up
+            (-2, -2): (1, 0),  # Arrow pointing right
+            (5, -2): (0, 1),   # Arrow pointing up
+            (6, -2): (1, 0),   # Arrow pointing right
+            
+            # Row y = -3
+            (0, -3): (0, 1),   # Arrow pointing up
+            (1, -3): (1, 0),   # Arrow pointing right
+        }
+
+        # For any guard not in the moves dictionary, they don't move (0, 0)
+        # This ensures all guards are accounted for
+        return moves
+    else:
+        # For subsequent attacks, all guards move by the same vector
+        return np.array([dx, dy, 0])
 
 ## TRIANGULAR GRID (Theorem 7)
 def get_triangular_grid():
@@ -240,6 +258,7 @@ def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coord
     bounding_rect, grid_lines, dots = grid_objects["bounding_rect"], grid_objects["grid_lines"], grid_objects["dots"]
     dot_x_range, dot_y_range = grid_objects["dot_x_range"], grid_objects["dot_y_range"]
     dot_radius = 0.08
+    coord_labels = None
 
     # Fade out title and fade in grid
     slide_obj.play(
@@ -254,6 +273,16 @@ def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coord
     visible_guard_coords = {(x, y) for x, y in guard_coords if x in dot_x_range and y in dot_y_range}
     guards = VGroup(*[Dot(point=[x, y, 0], radius=dot_radius * 1.2, color=GREEN_D) for x, y in visible_guard_coords])
     slide_obj.play(FadeIn(guards))
+    # Optional coordinate overlay for verification (enabled for Hexagonal Grid request)
+    if "Hexagonal Grid" in title_text:
+        coord_labels = VGroup()
+        for dot in dots:
+            x_c = round(dot.get_center()[0])
+            y_c = round(dot.get_center()[1])
+            label = Text(f"({x_c},{y_c})", color=GRAY, font_size=36).scale(0.25)
+            label.move_to(dot.get_center()).shift(DOWN * 0.22)
+            coord_labels.add(label)
+        slide_obj.play(FadeIn(coord_labels), run_time=0.5)
     slide_obj.next_slide()
     
     # --- Demonstrate domination by highlighting neighbors ---
@@ -380,34 +409,33 @@ def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coord
         neighbors = get_neighbors(attack_pos)
         dominating_guard_pos = next(n for n in neighbors if n in current_guard_positions)
         
-        move_directions = get_move_direction(attack_pos, dominating_guard_pos, guard_coords)
+        move_directions = get_move_direction(attack_pos, dominating_guard_pos, guard_coords, i)
 
         new_guard_coords = set()
+        animations = []
+
         if isinstance(move_directions, dict):
-             for (gx, gy) in guard_coords:
-                 dx, dy = move_directions.get((gx, gy), (0,0))
-                 new_guard_coords.add((gx + dx, gy + dy))
+            # Case 1: Hex grid, first attack (dictionary of moves)
+            for (gx, gy) in guard_coords:
+                dx, dy = move_directions.get((gx, gy), (0, 0))
+                new_guard_coords.add((gx + dx, gy + dy))
+
         else:
+            # Case 2: All other cases (uniform movement vector)
             dx, dy, _ = move_directions
             new_guard_coords = {(x + dx, y + dy) for x, y in guard_coords}
+
         guard_coords = new_guard_coords
-        
         staying_guards, exiting_guards, entering_guards = partition_guards(guards, move_directions, guard_coords, dot_x_range, dot_y_range)
 
-        animations = []
         if isinstance(move_directions, dict):
-            if len(staying_guards) > 0:
-                staying_animations = [guard.animate.shift(np.array([move_directions.get(
-                    (round(guard.get_center()[0]), round(guard.get_center()[1])), (0,0,0)
-                )[:2] + (0,)])) for guard in staying_guards]
-                animations.append(AnimationGroup(*staying_animations))
-            
-            if len(exiting_guards) > 0:
-                exiting_animations = [FadeOut(guard, shift=np.array([move_directions.get(
-                    (round(guard.get_center()[0]), round(guard.get_center()[1])), (0,0,0)
-                )[:2] + (0,)])) for guard in exiting_guards]
-                animations.append(AnimationGroup(*exiting_animations))
-        else:
+             if len(staying_guards) > 0:
+                staying_anims = [g.animate.shift(np.array([move_directions.get((round(g.get_center()[0]), round(g.get_center()[1])), (0,0))[0], move_directions.get((round(g.get_center()[0]), round(g.get_center()[1])), (0,0))[1], 0])) for g in staying_guards]
+                animations.append(AnimationGroup(*staying_anims))
+             if len(exiting_guards) > 0:
+                exiting_anims = [FadeOut(g, shift=np.array([move_directions.get((round(g.get_center()[0]), round(g.get_center()[1])), (0,0))[0], move_directions.get((round(g.get_center()[0]), round(g.get_center()[1])), (0,0))[1], 0])) for g in exiting_guards]
+                animations.append(AnimationGroup(*exiting_anims))
+        else: # Not a dict, uniform shift for all
             if len(staying_guards) > 0:
                 animations.append(staying_guards.animate.shift(move_directions))
             if len(exiting_guards) > 0:
@@ -422,7 +450,10 @@ def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coord
         guards = VGroup(*staying_guards, *entering_guards)
         slide_obj.next_slide()
 
-    slide_obj.play(FadeOut(VGroup(bounding_rect, grid_lines, dots, guards)))
+    fadeout_group = VGroup(bounding_rect, grid_lines, dots, guards)
+    if coord_labels is not None:
+        fadeout_group.add(coord_labels)
+    slide_obj.play(FadeOut(fadeout_group))
     slide_obj.wait(0.5)
 
 # --- Helper function to get pre-selected attack positions ---
@@ -433,7 +464,7 @@ def get_attack_positions(grid_type, dot_x_range, dot_y_range, num_attacks):
     """
     positions = []
     
-    if grid_type == "Square Grid":
+    if "Square Grid" in grid_type:
         # 4 attacks demonstrating 4 cardinal directions
         positions = [
             (-2, 1),   # Will trigger rightward movement
@@ -441,7 +472,7 @@ def get_attack_positions(grid_type, dot_x_range, dot_y_range, num_attacks):
             (1, -2),   # Will trigger upward movement
             (-1, 2),   # Will trigger downward movement
         ]
-    elif grid_type == "Octagonal Grid":
+    elif "Octagonal Grid" in grid_type:
         # 8 attacks demonstrating 8 directions (4 cardinal + 4 diagonal)
         positions = [
             (-3, 0),   # Right
@@ -453,17 +484,11 @@ def get_attack_positions(grid_type, dot_x_range, dot_y_range, num_attacks):
             (2, -2),   # Diagonal (up-left)
             (-2, 2),   # Diagonal (down-right)
         ]
-    elif grid_type == "Hexagonal Grid":
-        # 6 attacks for hexagonal grid (3 main directions in hex grid)
-        positions = [
-            (-3, 1),   # Demonstrating horizontal-ish movement
-            (3, -1),   # Opposite horizontal
-            (1, -2),   # Vertical up
-            (-1, 2),   # Vertical down
-            (2, 1),    # Mixed direction 1
-            (-2, -1),  # Mixed direction 2
-        ]
-    elif grid_type == "Triangular Grid":
+    elif "Hexagonal Grid" in grid_type:
+        # Single attack exactly as requested:
+        # third row (y = 1), fifth column from the left (x = -2) in our integer grid.
+        positions = [(-2, 1)]
+    elif "Triangular Grid" in grid_type:
         # 6 attacks for triangular grid (6 directions)
         positions = [
             (-2, 0),   # Right
@@ -504,6 +529,6 @@ class GridDominationProofs(Slide):
         # Different number of attacks for each grid type
         animate_grid_proof(self, "Square Grid", get_square_grid, get_square_guard_coords, get_square_neighbors, get_square_move_direction, num_attacks=4)
         animate_grid_proof(self, "Octagonal Grid", get_octagonal_grid, get_octagonal_guard_coords, get_octagonal_neighbors, get_square_move_direction, num_attacks=8)
-        animate_grid_proof(self, "Hexagonal Grid", get_hexagonal_grid, get_hexagonal_guard_coords, get_hexagonal_neighbors, get_hexagonal_move_direction, num_attacks=6)
+        animate_grid_proof(self, "Hexagonal Grid", get_hexagonal_grid, get_hexagonal_guard_coords, get_hexagonal_neighbors, get_hexagonal_move_direction, num_attacks=1)
         animate_grid_proof(self, "Triangular Grid", get_triangular_grid, get_triangular_guard_coords, get_triangular_neighbors, get_square_move_direction, num_attacks=6)
 
