@@ -19,6 +19,15 @@ from act01 import (
 )
 
 from act02 import evc_inequality
+from act03 import evc_upper_bound_tight
+
+from act08 import (
+    animate_grid_proof,
+    get_square_grid, get_square_guard_coords, get_square_neighbors, get_square_move_direction,
+    get_octagonal_grid, get_octagonal_guard_coords, get_octagonal_neighbors,
+    get_hexagonal_grid, get_hexagonal_guard_coords, get_hexagonal_neighbors, get_hexagonal_move_direction,
+    get_triangular_grid, get_triangular_guard_coords, get_triangular_neighbors
+)
 
 # Configure to remove black bars and use white background
 config.background_color = WHITE
@@ -81,6 +90,17 @@ class Current(Slide):
         # perform_second_attack(self, eg1_graph, eg1_marker_dict, eg1_create_marker)
     
         # Show the EVC inequality slide        
-        evc_inequality(self)
+        # evc_inequality(self)
+        # evc_upper_bound_tight(self)
+        
+        
+        # Show the grid domination proofs from act08.py
+        # TODO: separate out the title text into separate slides
+        # TODO: have the red vertices be chosen not randomly but strategically to show different kinds of movements
 
+        animate_grid_proof(self, "Theorem 4: Square Grid", get_square_grid, get_square_guard_coords, get_square_neighbors, get_square_move_direction)
+        animate_grid_proof(self, "Theorem 5: Octagonal Grid", get_octagonal_grid, get_octagonal_guard_coords, get_octagonal_neighbors, get_square_move_direction)
+        animate_grid_proof(self, "Theorem 6: Hexagonal Grid", get_hexagonal_grid, get_hexagonal_guard_coords, get_hexagonal_neighbors, get_hexagonal_move_direction)
+        animate_grid_proof(self, "Theorem 7: Triangular Grid", get_triangular_grid, get_triangular_guard_coords, get_triangular_neighbors, get_square_move_direction)
+        
         self.wait(2)
