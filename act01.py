@@ -13,8 +13,8 @@ DEFAULT_FONT_SIZE = 36
 def intro_slide(slide_obj):
     """Display the intro slide with title and subtitle"""
     title = Text("Eternal Games on Graphs", font_size=48, font="Edu NSW ACT Cursive", color=BLACK)
-    subtitle = Text("STCS Symposium 2025 · TIFR", font_size=42, font="Heliotrope 3", color=BLACK)
-    subtitle.next_to(title, DOWN, buff=2)
+    subtitle = Text("STCS Symposium 2025 · TIFR", font_size=100, font="Heliotrope 3", color=BLACK).scale(0.32)
+    subtitle.next_to(title, DOWN, buff=2.5)
     
     slide_obj.wait(1)
     slide_obj.play(FadeIn(title, subtitle))

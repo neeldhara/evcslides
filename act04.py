@@ -135,8 +135,39 @@ def complexity_slide(slide_obj):
 
 def np_hard_bipartite_slide(slide_obj):
     """Display the NP-hardness slide for bipartite graphs"""
-    # Configuration
+    # Load and display the bipartite-reduction.png image
+    bipartite_image = ImageMobject("bipartite-reduction.png")
     
+    # Scale the image to fit the canvas while maintaining aspect ratio
+    # Get the current dimensions
+    image_width = bipartite_image.width
+    image_height = bipartite_image.height
+    
+    # Calculate scale factors for width and height
+    width_scale = config.frame_width / image_width
+    height_scale = config.frame_height / image_height
+    
+    # Use the smaller scale factor to maintain aspect ratio
+    scale_factor = min(width_scale, height_scale) * 0.95  # 0.95 for a bit of margin
+    
+    # Apply the scaling
+    bipartite_image.scale(scale_factor)
+    
+    # Center the image vertically and horizontally
+    bipartite_image.move_to(ORIGIN)
+    
+    # Animation sequence
+    slide_obj.play(FadeIn(bipartite_image), run_time=1.5)
+    slide_obj.next_slide()
+    
+    # Keep the image on screen for a moment
+    slide_obj.wait(2)
+    slide_obj.next_slide()
+    
+    # Fade out
+    slide_obj.play(FadeOut(bipartite_image), run_time=1)
+    slide_obj.wait(0.5)
+
 
 def np_hard_slide(slide_obj):
     """Display the NP-hardness slide"""
@@ -351,6 +382,22 @@ def np_hard_slide(slide_obj):
             run_time=1.5
         )
     slide_obj.next_slide()
+    
+    # Clear the scene - fade out all objects
+    fade_out_animations = []
+    fade_out_animations.append(FadeOut(blue_vertices))
+    fade_out_animations.append(FadeOut(black_vertex))
+    fade_out_animations.append(FadeOut(orange_vertex))
+    fade_out_animations.append(FadeOut(edges_to_blue))
+    fade_out_animations.append(FadeOut(edge_orange_to_black))
+    fade_out_animations.append(FadeOut(edge_7_8))
+    fade_out_animations.append(FadeOut(edge_1_2))
+    fade_out_animations.append(FadeOut(guards_on_center))
+    fade_out_animations.append(FadeOut(guards_on_blue))
+    
+    if fade_out_animations:
+        slide_obj.play(*fade_out_animations, run_time=1.5)
+        slide_obj.wait(0.5)
     
     # Return all created objects for potential further manipulation
     # Note: We return a Group containing all elements since we have mixed types

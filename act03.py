@@ -247,17 +247,20 @@ def evc_lower_bound_tight(slide_obj):
     
     slide_obj.play(*vertex_animations, run_time=1)
     
-    # Add vertex labels for debugging
-    vertex_labels = VGroup()
-    for i in range(NUM_VERTICES):
-        vertex = cycle_graph.vertices[i]
-        label = Text(str(i), font_size=20, color=RED)
-        # Position label slightly outside the vertex
-        label.next_to(vertex, UP*0.3)
-        vertex_labels.add(label)
-    
-    # slide_obj.play(FadeIn(vertex_labels), run_time=1)
     slide_obj.next_slide()
+
+    # Clear the scene - fade out all objects
+    fade_out_animations = []
+    fade_out_animations.append(FadeOut(cycle_graph))
+    fade_out_animations.append(FadeOut(equation_final))
+    fade_out_animations.append(FadeOut(underbrace_right))
+    fade_out_animations.append(FadeOut(example_text))
+    if 'title' in locals():
+        fade_out_animations.append(FadeOut(title))
+    
+    if fade_out_animations:
+        slide_obj.play(*fade_out_animations, run_time=1.5)
+        slide_obj.wait(0.5)
 
 def evc_upper_bound_tight(slide_obj):
     
@@ -497,4 +500,28 @@ def evc_upper_bound_tight(slide_obj):
         Flash(empty_v2, color=RED, time_width=1.5),
     )
 
-    slide_obj.wait(2)
+    # slide_obj.wait(2)
+    
+    # Clear the scene
+    fade_out_animations = []
+
+
+    
+    # Fade out the graph
+    fade_out_animations.append(FadeOut(path_graph))
+    
+    # Fade out all guards
+    fade_out_animations.append(FadeOut(guards))
+    
+    # Fade out other elements
+    fade_out_animations.append(FadeOut(slide5_title))
+    fade_out_animations.append(FadeOut(final_attack_indicator))
+    fade_out_animations.append(FadeOut(final_attack_text))
+    fade_out_animations.append(FadeOut(vulnerable_text))
+    fade_out_animations.append(FadeOut(empty_v1))
+    fade_out_animations.append(FadeOut(empty_v2))
+    
+    # Play all fade out animations
+    if fade_out_animations:
+        slide_obj.play(*fade_out_animations, run_time=1.5)
+        slide_obj.wait(0.5)

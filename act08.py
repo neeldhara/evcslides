@@ -250,8 +250,8 @@ def get_triangular_neighbors(pos):
 # --- Generic Animation Function ---
 def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coords, get_neighbors, get_move_direction, num_attacks=3):
     # Show title centered at origin on its own slide
-    title = Text(title_text, color=BLACK, weight=BOLD).scale(1.0).move_to(ORIGIN)
-    slide_obj.play(Write(title))
+    title = Text(title_text, color=BLACK, font="Heliotrope 3", font_size=100).scale(0.5).move_to(ORIGIN)
+    slide_obj.play(FadeIn(title))
     slide_obj.next_slide()
 
     grid_objects = get_grid_and_dots()
@@ -274,15 +274,15 @@ def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coord
     guards = VGroup(*[Dot(point=[x, y, 0], radius=dot_radius * 1.2, color=GREEN_D) for x, y in visible_guard_coords])
     slide_obj.play(FadeIn(guards))
     # Optional coordinate overlay for verification (enabled for Hexagonal Grid request)
-    if "Hexagonal Grid" in title_text:
-        coord_labels = VGroup()
-        for dot in dots:
-            x_c = round(dot.get_center()[0])
-            y_c = round(dot.get_center()[1])
-            label = Text(f"({x_c},{y_c})", color=GRAY, font_size=36).scale(0.25)
-            label.move_to(dot.get_center()).shift(DOWN * 0.22)
-            coord_labels.add(label)
-        slide_obj.play(FadeIn(coord_labels), run_time=0.5)
+    # if "Hexagonal Grid" in title_text:
+    #     coord_labels = VGroup()
+    #     for dot in dots:
+    #         x_c = round(dot.get_center()[0])
+    #         y_c = round(dot.get_center()[1])
+    #         label = Text(f"({x_c},{y_c})", color=GRAY, font_size=36).scale(0.25)
+    #         label.move_to(dot.get_center()).shift(DOWN * 0.22)
+    #         coord_labels.add(label)
+    #     # slide_obj.play(FadeIn(coord_labels), run_time=0.5)
     slide_obj.next_slide()
     
     # --- Demonstrate domination by highlighting neighbors ---
@@ -451,8 +451,7 @@ def animate_grid_proof(slide_obj, title_text, get_grid_and_dots, get_guard_coord
         slide_obj.next_slide()
 
     fadeout_group = VGroup(bounding_rect, grid_lines, dots, guards)
-    if coord_labels is not None:
-        fadeout_group.add(coord_labels)
+
     slide_obj.play(FadeOut(fadeout_group))
     slide_obj.wait(0.5)
 
@@ -469,7 +468,7 @@ def get_attack_positions(grid_type, dot_x_range, dot_y_range, num_attacks):
         positions = [
             (-2, 1),   # Will trigger rightward movement
             (3, -1),   # Will trigger leftward movement
-            (1, -2),   # Will trigger upward movement
+            (5, -2),   # Will trigger upward movement
             (-1, 2),   # Will trigger downward movement
         ]
     elif "Octagonal Grid" in grid_type:
@@ -527,7 +526,7 @@ class GridDominationProofs(Slide):
         self.camera.background_color = WHITE
         
         # Different number of attacks for each grid type
-        animate_grid_proof(self, "Square Grid", get_square_grid, get_square_guard_coords, get_square_neighbors, get_square_move_direction, num_attacks=4)
+        animate_grid_proof(self, "xxxSquare Grid", get_square_grid, get_square_guard_coords, get_square_neighbors, get_square_move_direction, num_attacks=4)
         animate_grid_proof(self, "Octagonal Grid", get_octagonal_grid, get_octagonal_guard_coords, get_octagonal_neighbors, get_square_move_direction, num_attacks=8)
         animate_grid_proof(self, "Hexagonal Grid", get_hexagonal_grid, get_hexagonal_guard_coords, get_hexagonal_neighbors, get_hexagonal_move_direction, num_attacks=1)
         animate_grid_proof(self, "Triangular Grid", get_triangular_grid, get_triangular_guard_coords, get_triangular_neighbors, get_square_move_direction, num_attacks=6)
